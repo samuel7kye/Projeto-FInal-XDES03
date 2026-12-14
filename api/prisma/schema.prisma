@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum CarClass {
+  SUV
+  SEDAN
+  HATCH
+  ESPORTIVO
+}
+
+model Member {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  cars         Car[]
+  sessions     Session[]
+  loans        Loan[]
+}
+
+model Session {
+  tokenHash String   @id
+  expiresAt DateTime
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+
+model Car {
+  id             String   @id @default(cuid())
+  plate          String
+  activePlate    String?  @unique
+  makeId         String
+  modelId        String
+  make           String
+  model          String
+  year           Int
+  color          String?
+  carClass       CarClass
+  ownerId        String
+  owner          Member   @relation(fields: [ownerId], references: [id])
+  loans          Loan[]
+  createdAt      DateTime @default(now())
+  deletedAt      DateTime?
+
+  @@index([ownerId, carClass])
+}
+
+model Loan {
+  id          String    @id @default(cuid())
+  carId       String
+  car         Car       @relation(fields: [carId], references: [id])
+  borrowerId  String
+  borrower    Member    @relation(fields: [borrowerId], references: [id])
+  startedAt   DateTime  @default(now())
+  returnedAt  DateTime?
+  // Enquanto aberto, contém o ID do carro. Ao devolver, recebe NULL.
+  activeCarId String?   @unique
+
+  @@index([carId])
+  @@index([borrowerId, returnedAt])
+}

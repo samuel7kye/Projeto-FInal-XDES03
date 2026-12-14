@@ -1,0 +1,13 @@
+{
+  "name": "garagem-compartilhada",
+  "private": true,
+  "workspaces": ["api", "web"],
+  "engines": { "node": "^22.12.0 || ^24.0.0" },
+  "scripts": {
+    "dev": "concurrently --kill-others --names api,web \"npm run dev -w api\" \"npm run dev -w web\"",
+    "build": "npm run build -w api && npm run build -w web",
+    "db:setup": "npm run db:setup -w api",
+    "db:studio": "npm run db:studio -w api"
+  },
+  "devDependencies": { "concurrently": "^9.2.1" }
+}
